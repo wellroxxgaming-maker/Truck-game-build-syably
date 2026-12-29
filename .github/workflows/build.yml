@@ -17,16 +17,11 @@ jobs:
 
       - name: Auto Unzip Uploaded ZIP
         run: |
-          echo "Checking files in repo:"
-          ls -la
-          # Repo-യിൽ apps/01-design-studio ഇല്ലെങ്കിൽ ഏതെങ്കിലും .zip ഫയൽ ഉണ്ടോ എന്ന് നോക്കി unzip ചെയ്യും
           if [ ! -d "apps/01-design-studio" ]; then
             ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
             if [ -n "$ZIP_FILE" ]; then
               echo "Found ZIP: $ZIP_FILE -> Extracting..."
               unzip -o "$ZIP_FILE" -d .
-              echo "After unzip:"
-              ls -la
             else
               echo "ERROR: No .zip file and no apps/01-design-studio folder found in repo!"
               exit 1
@@ -38,21 +33,15 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version: "21"
 
       - name: Stage and Build APK
         run: |
           APP_DIR="apps/01-design-studio"
-          if [ ! -d "$APP_DIR" ]; then
-            echo "ERROR: Still could not find $APP_DIR after unzip."
-            ls -la
-            exit 1
-          fi
-
           mkdir -p "$APP_DIR/www/js/shared" "$APP_DIR/www/shared" "$APP_DIR/www/assets" "$APP_DIR/www/textures"
           cp -f "$APP_DIR/index.html" "$APP_DIR/manifest.json" "$APP_DIR/www/" 2>/dev/null || true
           cp -f "$APP_DIR/js/"*.js "$APP_DIR/www/js/" 2>/dev/null || true
