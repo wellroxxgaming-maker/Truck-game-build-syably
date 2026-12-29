@@ -26,14 +26,26 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Stage and Build APK
-        working-directory: apps/01-design-studio
+      - name: Verify folders
         run: |
-          mkdir -p www/js www/shared www/assets www/textures
-          cp -f index.html manifest.json www/ 2>/dev/null || true
-          cp -f js/*.js www/js/ 2>/dev/null || true
-          cp -f assets/*.json www/assets/ 2>/dev/null || true
-          cp -f ../../shared/*.js ../../shared/*.json www/shared/ 2>/dev/null || true
+          ls -la
+          ls -la apps || true
+
+      - name: Stage and Build APK
+        run: |
+          APP_DIR="apps/01-design-studio"
+          if [ ! -d "$APP_DIR" ]; then
+            echo "ERROR: $APP_DIR not found. Upload apps/01-design-studio and shared/ first."
+            exit 1
+          fi
+          mkdir -p "$APP_DIR/www/js" "$APP_DIR/www/shared" "$APP_DIR/www/assets" "$APP_DIR/www/textures"
+          cp -f "$APP_DIR/index.html" "$APP_DIR/manifest.json" "$APP_DIR/www/" 2>/dev/null || true
+          cp -f "$APP_DIR/js/"*.js "$APP_DIR/www/js/" 2>/dev/null || true
+          cp -f "$APP_DIR/assets/"*.json "$APP_DIR/www/assets/" 2>/dev/null || true
+          cp -f shared/*.js shared/*.json "$APP_DIR/www/shared/" 2>/dev/null || true
+          cp -f shared/*.js shared/*.json "$APP_DIR/www/js/shared/" 2>/dev/null || true
+
+          cd "$APP_DIR"
           if [ ! -f "package.json" ]; then npm init -y; fi
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "WELL ROXX Design Studio" "com.wellroxx.design" --web-dir www
@@ -42,6 +54,7 @@ jobs:
           cd android && chmod +x gradlew && ./gradlew assembleDebug
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: 01-design-studio-APK
